@@ -70,6 +70,13 @@
   .done h2 b{font-weight:500;display:block}
   .done p{font-size:17px;line-height:1.6;color:var(--body);font-weight:300;margin-bottom:16px}
   .done p b{color:var(--white);font-weight:500}
+  .closed{display:none;padding:40px 0}
+  .closed h2{font-weight:300;font-size:42px;line-height:1.05;letter-spacing:-0.035em;margin-bottom:20px}
+  .closed h2 b{font-weight:500;display:block}
+  .closed p{font-size:17px;line-height:1.6;color:var(--body);font-weight:300;margin-bottom:16px}
+  body.shut form,body.shut .intro{display:none}
+  body.shut .closed{display:block}
+  body.shut.sent .closed{display:none}
   body.sent form,body.sent .intro{display:none}
   body.sent .done{display:block}
   footer{border-top:1px solid var(--rule);margin-top:56px;padding-top:28px;text-align:center;font-size:12px;color:var(--mute);line-height:1.8}
@@ -94,6 +101,7 @@
     <div class="note">
       <div class="k">Before you choose</div>
       <ul>
+        <li><b>Please send your choices by 12pm on Saturday 5 December.</b> Requests close after that.</li>
         <li><b>Your place is not confirmed by sending this form.</b></li>
         <li>Places are limited and are given on a <b>first come, first served</b> basis.</li>
         <li>We will <b>email you</b> to confirm which class you have been booked into. Your coffee and pastry follow that class.</li>
@@ -132,8 +140,15 @@
 
     <div class="formerr" id="formerr" role="alert"></div>
     <button class="btn" type="submit" id="send">SEND MY CHOICES</button>
-    <div class="fine">Sending this form is a request, not a booking. We will email you to confirm your class.</div>
+    <div class="fine">Requests close at 12pm on Saturday 5 December. Sending this form is a request, not a booking. We will email you to confirm your class.</div>
   </form>
+
+  <div class="closed">
+    <div class="label">Requests closed</div>
+    <h2>requests are<b>now closed.</b></h2>
+    <p>Requests for a complimentary class on our first birthday closed at 12pm on Saturday 5 December.</p>
+    <p>If you have already sent your choices, we will email you to confirm which class you have been booked into.</p>
+  </div>
 
   <div class="done" aria-live="polite">
     <div class="label">Received</div>
@@ -198,6 +213,11 @@
 
   if (/[?&]sent=1/.test(location.search)) { document.body.classList.add('sent'); }
 
+  /* Requests close at 12pm Dubai time on Saturday 5 December 2026. Change the date here to extend it. */
+  var CLOSES = new Date('2026-12-05T12:00:00+04:00');
+  function isClosed(){ return new Date() >= CLOSES; }
+  if (isClosed()) { document.body.classList.add('shut'); }
+
   /* Personal link: clubist.ae/birthday#stephanie shows "for Stephanie," above the heading */
   var who=''; try{ who=decodeURIComponent(location.hash.slice(1)); }catch(err){}
   who=who.replace(/[^A-Za-z\u00C0-\u024F' -]/g,'').trim().slice(0,30);
@@ -244,6 +264,7 @@
   var form=$('bd'), btn=$('send');
   form.addEventListener('submit',function(e){
     e.preventDefault(); ferr.textContent='';
+    if (isClosed()) { document.body.classList.add('shut'); window.scrollTo(0,0); return; }
     var name=$('name').value.trim(), email=$('email').value.trim(), phone=$('phone').value.trim();
     if (!name){ ferr.textContent='Please add your full name.'; $('name').focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ ferr.textContent='Please add a valid email address, so we can confirm your class.'; $('email').focus(); return; }
