@@ -151,6 +151,7 @@
      THE CLASSES ON OFFER, FRIDAY 11 DECEMBER.
      To remove a class, delete its line. To add one, copy a line.
      Each line is: ['time in 24h', 'class name', 'instructor first name']
+     Leave the instructor as '' to show "Instructor to be confirmed".
      ============================================================ */
   var STUDIOS = [
     ['The Mind & Body Room', 'Infrared heated studio, 32°C', [
@@ -174,13 +175,15 @@
       ['18:00','Megaformer','Roberto']
     ]],
     ['The Dark Room', 'Strength and conditioning', [
-      ['07:00','Lift & Load: Upper Body','Phoebe'],
-      ['08:00','Lift & Load: Full Body','Phoebe'],
+      ['07:00','Strength: Upper Body','Phoebe'],
+      ['08:00','Strength: Full Body','Phoebe'],
       ['09:00','Strength: Full Body','Chad'],
       ['10:00','Strength: Upper Body','Keelan'],
-      ['11:00','Lift & Load: Lower Body','Keelan'],
+      ['11:00','Strength','Chad'],
+      ['12:00','Strength','Keelan'],
+      ['13:00','Strength','Chad'],
       ['17:00','Strength: Upper Body','Minwa'],
-      ['18:00','Lift & Load: Full Body','Minwa']
+      ['18:00','Strength: Full Body','Minwa']
     ]]
   ];
   var MAX = 3;
@@ -204,9 +207,9 @@
   STUDIOS.forEach(function(s){
     html+='<div class="studio"><h3>'+esc(s[0])+'</h3><div class="sub">'+esc(s[1])+'</div><div class="classes">';
     s[2].forEach(function(c){
-      var value=t12(c[0])+', '+c[1]+' with '+c[2]+', '+s[0];
+      var value=t12(c[0])+', '+c[1]+(c[2]?' with '+c[2]:'')+', '+s[0];
       html+='<button type="button" class="cls" aria-pressed="false" data-v="'+esc(value)+'" data-t="'+esc(t12(c[0]))+'" data-n="'+esc(c[1])+'">'+
-        '<span class="t">'+esc(t12(c[0]))+'</span><span class="n">'+esc(c[1])+'<small>with '+esc(c[2])+'</small></span><span class="o" aria-hidden="true"></span></button>';
+        '<span class="t">'+esc(t12(c[0]))+'</span><span class="n">'+esc(c[1])+'<small>'+(c[2]?'with '+esc(c[2]):'Instructor to be confirmed')+'</small></span><span class="o" aria-hidden="true"></span></button>';
     });
     html+='</div></div>';
   });
