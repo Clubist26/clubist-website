@@ -46,6 +46,7 @@
   select:invalid,select.empty{color:var(--mute)}
   select option{color:#111;background:#fff}
   #milkwrap[hidden]{display:none}
+  #decafwrap[hidden]{display:none}
   .agree{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:start;margin:8px 0 0;cursor:pointer}
   .agree input{position:absolute;opacity:0;width:28px;height:28px;margin:0;cursor:pointer}
   .agree .bx{width:28px;height:28px;border:1px solid var(--white);display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;color:transparent}
@@ -111,7 +112,7 @@
     <section class="sec">
       <div class="k">Three</div>
       <h2>your drink <b>at thirtyfour</b></h2>
-      <p>Your class includes <b>a coffee and a mini pastry at thirtyfour.</b> Tell us what you would like and it will be made with your name on it, ready for when your class finishes.</p>
+      <p>Your class includes <b>a coffee and a mini pastry at thirtyfour.</b> Tell us what you would like and it will be made with your name on it, ready for when your class finishes. If you would rather not have coffee, choose water or no drink at the end of the list.</p>
       <p><b>Please collect your drink straight after class, before you use the changing rooms.</b> If you shower and get ready first, a hot drink will be cold by the time you reach it.</p>
       <div class="f"><label for="name">Full name</label>
         <input type="text" id="name" name="Name" autocomplete="name" required>
@@ -119,8 +120,11 @@
       <div class="f"><label for="email">Email, the one on your Clubist account</label>
         <input type="email" id="email" name="Email" autocomplete="email" inputmode="email" required>
       </div>
-      <div class="f"><label for="drink">Your coffee</label>
-        <div class="sel"><select id="drink" name="Coffee" required><option value="">Choose your coffee</option></select></div>
+      <div class="f"><label for="drink">Your drink</label>
+        <div class="sel"><select id="drink" name="Coffee" required><option value="">Choose your drink</option></select></div>
+      </div>
+      <div class="f" id="decafwrap"><label for="decaf">Regular or decaf</label>
+        <div class="sel"><select id="decaf" name="Decaf"><option value="Regular">Regular</option><option value="Decaf">Decaf</option></select></div>
       </div>
       <div class="f" id="milkwrap"><label for="milk">Your milk</label>
         <div class="sel"><select id="milk" name="Milk"><option value="">Choose your milk</option></select></div>
@@ -171,9 +175,11 @@
      DRINKS AND MILKS. To change the menu, edit these two lists.
      Drinks listed in NO_MILK do not ask for a milk.
      ============================================================ */
-  var DRINKS = ['Espresso','Iced Espresso','Latte','Iced Latte','Cappuccino','Iced Cappuccino','Flat White','Iced Flat White','Spanish Latte','Iced Spanish Latte'];
+  var DRINKS = ['Espresso','Iced Espresso','Latte','Iced Latte','Cappuccino','Iced Cappuccino','Flat White','Iced Flat White','Spanish Latte','Iced Spanish Latte','Water','No drink, thank you'];
   var MILKS = ['Full Fat','Low Fat','Lactose Free','Oat','Almond','Coconut','Soya'];
-  var NO_MILK = ['Espresso','Iced Espresso'];
+  var NO_MILK = ['Espresso','Iced Espresso','Water','No drink, thank you'];
+  /* Drinks listed in NOT_COFFEE do not ask regular or decaf. */
+  var NOT_COFFEE = ['Water','No drink, thank you'];
 
   /* The Google Sheet connection (sheet: Clubist birthday drink orders, tab: Orders).
      If it cannot be reached, the order is emailed to charlie@clubist.ae through FormSubmit instead. */
@@ -183,11 +189,11 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   if (/[?&]sent=1/.test(location.search)) { document.body.classList.add('sent'); }
 
-  var ferr=$('formerr'), dsel=$('drink'), msel=$('milk');
+  var ferr=$('formerr'), dsel=$('drink'), msel=$('milk'), csel=$('decaf');
   function fill(sel,list){ list.forEach(function(x){ var o=document.createElement('option'); o.value=x; o.textContent=x; sel.appendChild(o); }); }
   fill(dsel,DRINKS); fill(msel,MILKS);
   function tint(sel){ sel.classList.toggle('empty', !sel.value); }
-  function sync(){ var needs=!dsel.value || NO_MILK.indexOf(dsel.value)<0; $('milkwrap').hidden=!needs; if(!needs) msel.value=''; tint(dsel); tint(msel); }
+  function sync(){ var needs=!dsel.value || NO_MILK.indexOf(dsel.value)<0; $('milkwrap').hidden=!needs; if(!needs) msel.value=''; var coffee=!!dsel.value && NOT_COFFEE.indexOf(dsel.value)<0; $('decafwrap').hidden=!coffee; if(!coffee) csel.value='Regular'; tint(dsel); tint(msel); }
   dsel.addEventListener('change',function(){ ferr.textContent=''; sync(); });
   msel.addEventListener('change',function(){ ferr.textContent=''; tint(msel); });
   sync();
@@ -199,10 +205,11 @@
     if (!name){ ferr.textContent='Please add your full name.'; $('name').focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ ferr.textContent='Please add the email on your Clubist account.'; $('email').focus(); return; }
     var drink=dsel.value, milk=msel.value;
-    if (!drink){ ferr.textContent='Please choose your coffee.'; dsel.focus(); return; }
+    if (!drink){ ferr.textContent='Please choose your drink.'; dsel.focus(); return; }
     var needs=NO_MILK.indexOf(drink)<0;
     if (needs && !milk){ ferr.textContent='Please choose your milk.'; msel.focus(); return; }
     if (!$('agree').checked){ ferr.textContent='Please tick the box to confirm you have read and agree to the terms above.'; return; }
+    if (NOT_COFFEE.indexOf(drink)<0 && csel.value==='Decaf') drink='DECAF '+drink;
     var order=drink+(needs?', '+milk+' milk':'');
     var data={type:'drink',name:name,email:email,drink:drink,milk:needs?milk:'None',order:order,agreed:'Yes'};
     btn.disabled=true; btn.textContent='SENDING...';
