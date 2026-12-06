@@ -176,9 +176,11 @@
      DRINKS AND MILKS. To change the menu, edit these two lists.
      Drinks listed in NO_MILK do not ask for a milk.
      ============================================================ */
-  var DRINKS = ['Espresso','Iced Espresso','Latte','Iced Latte','Cappuccino','Iced Cappuccino','Flat White','Iced Flat White','Spanish Latte','Iced Spanish Latte','Water','No drink, thank you'];
+  var DRINKS = ['Espresso','Iced Espresso','Americano','Iced Americano','Latte','Iced Latte','Cappuccino','Iced Cappuccino','Flat White','Iced Flat White','Spanish Latte','Iced Spanish Latte','Water','No drink, thank you'];
   var MILKS = ['Full Fat','Low Fat','Lactose Free','Oat','Almond','Coconut','Soya'];
   var NO_MILK = ['Espresso','Iced Espresso','Water','No drink, thank you'];
+  /* Drinks listed in OPTIONAL_MILK ask for a milk but also offer "No milk". */
+  var OPTIONAL_MILK = ['Americano','Iced Americano'];
   /* Drinks listed in NOT_COFFEE do not ask regular or decaf. */
   var NOT_COFFEE = ['Water','No drink, thank you'];
 
@@ -194,7 +196,10 @@
   function fill(sel,list){ list.forEach(function(x){ var o=document.createElement('option'); o.value=x; o.textContent=x; sel.appendChild(o); }); }
   fill(dsel,DRINKS); fill(msel,MILKS);
   function tint(sel){ sel.classList.toggle('empty', !sel.value); }
-  function sync(){ var needs=!dsel.value || NO_MILK.indexOf(dsel.value)<0; $('milkwrap').hidden=!needs; if(!needs) msel.value=''; var coffee=!!dsel.value && NOT_COFFEE.indexOf(dsel.value)<0; $('decafwrap').hidden=!coffee; if(!coffee) csel.value='Regular'; tint(dsel); tint(msel); }
+  function sync(){ var needs=!dsel.value || NO_MILK.indexOf(dsel.value)<0; $('milkwrap').hidden=!needs; if(!needs) msel.value='';
+    var opt=OPTIONAL_MILK.indexOf(dsel.value)>=0, nm=msel.querySelector('option[value="No milk"]');
+    if (opt && !nm){ nm=document.createElement('option'); nm.value='No milk'; nm.textContent='No milk'; msel.insertBefore(nm, msel.options[1]); }
+    if (!opt && nm){ if (msel.value==='No milk') msel.value=''; msel.removeChild(nm); } var coffee=!!dsel.value && NOT_COFFEE.indexOf(dsel.value)<0; $('decafwrap').hidden=!coffee; if(!coffee) csel.value='Regular'; tint(dsel); tint(msel); }
   dsel.addEventListener('change',function(){ ferr.textContent=''; sync(); });
   msel.addEventListener('change',function(){ ferr.textContent=''; tint(msel); });
   sync();
@@ -211,6 +216,7 @@
     if (needs && !milk){ ferr.textContent='Please choose your milk.'; msel.focus(); return; }
     if (!$('agree').checked){ ferr.textContent='Please tick the box to confirm you have read and agree to the terms above.'; return; }
     if (NOT_COFFEE.indexOf(drink)<0 && csel.value==='Decaf') drink='DECAF '+drink;
+    if (milk==='No milk') needs=false;
     var order=drink+(needs?', '+milk+' milk':'');
     var data={type:'drink',name:name,email:email,drink:drink,milk:needs?milk:'None',order:order,agreed:'Yes'};
     btn.disabled=true; btn.textContent='SENDING...';
